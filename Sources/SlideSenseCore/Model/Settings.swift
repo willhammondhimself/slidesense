@@ -4,6 +4,7 @@ import Foundation
 public enum EdgeAction: String, Codable, CaseIterable, Sendable, Identifiable {
     case volume
     case brightness
+    case keyboardBrightness
 
     public var id: String { rawValue }
 
@@ -11,6 +12,7 @@ public enum EdgeAction: String, Codable, CaseIterable, Sendable, Identifiable {
         switch self {
         case .volume: return "Volume"
         case .brightness: return "Brightness"
+        case .keyboardBrightness: return "Keyboard Brightness"
         }
     }
 
@@ -18,11 +20,21 @@ public enum EdgeAction: String, Codable, CaseIterable, Sendable, Identifiable {
         switch self {
         case .volume: return "speaker.wave.2.fill"
         case .brightness: return "sun.max.fill"
+        case .keyboardBrightness: return "keyboard"
         }
     }
 
     public var toggled: EdgeAction {
         self == .volume ? .brightness : .volume
+    }
+
+    /// Left-to-right order of an unswapped layout.
+    fileprivate var sideOrder: Int {
+        switch self {
+        case .brightness: return 0
+        case .volume: return 1
+        case .keyboardBrightness: return 2
+        }
     }
 }
 
@@ -161,10 +173,10 @@ public struct Settings: Codable, Equatable, Sendable {
     }
 
     public var swapped: Bool {
-        get { leftEdge == .volume }
+        get { leftEdge.sideOrder > rightEdge.sideOrder }
         set {
-            leftEdge = newValue ? .volume : .brightness
-            rightEdge = newValue ? .brightness : .volume
+            guard newValue != swapped else { return }
+            (leftEdge, rightEdge) = (rightEdge, leftEdge)
         }
     }
 }

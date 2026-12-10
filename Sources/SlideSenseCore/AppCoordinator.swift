@@ -8,6 +8,7 @@ public final class AppCoordinator: NSObject, StatusItemDataSource {
     private let monitor = TrackpadMonitor()
     private let audio = AudioController.shared
     private let brightness = BrightnessController.shared
+    private let keyboard = KeyboardBrightnessController.shared
     private let hud: HUDController
     private let freezer = CursorFreezer()
 
@@ -137,6 +138,7 @@ public final class AppCoordinator: NSObject, StatusItemDataSource {
            frame.timestamp - lastTouchRefresh > 0.25 {
             lastTouchRefresh = frame.timestamp
             brightness.refresh()
+            keyboard.refresh()
             refreshSnapshot()
         }
 
@@ -176,6 +178,7 @@ public final class AppCoordinator: NSObject, StatusItemDataSource {
         new.sensitivity = settings.sensitivity
         new.currentBrightness = brightness.level
         new.currentVolume = audio.level
+        new.currentKeyboardBrightness = keyboard.level
         new.mediaStripEnabled = settings.mediaStripEnabled
         new.mediaStripReverse = settings.mediaStripReverse
         new.quickMuteEnabled = settings.quickMuteEnabled
@@ -242,6 +245,7 @@ public final class AppCoordinator: NSObject, StatusItemDataSource {
     private func refreshLevelsNow() {
         audio.refresh()
         brightness.refresh()
+        keyboard.refresh()
         refreshSnapshot()
         statusItem?.refresh()
     }
@@ -397,6 +401,9 @@ extension AppCoordinator: SlideEngineDelegate {
             case .brightness:
                 self.brightness.setLevel(level)
                 self.hud.show(edge: .brightness, level: self.brightness.level, muted: false)
+            case .keyboardBrightness:
+                self.keyboard.setLevel(level)
+                self.hud.show(edge: .keyboardBrightness, level: self.keyboard.level, muted: false)
             }
         }
     }
@@ -441,6 +448,7 @@ extension AppCoordinator: SlideEngineDelegate {
         switch target {
         case .volume: return audio.level
         case .brightness: return brightness.level
+        case .keyboardBrightness: return keyboard.level
         }
     }
 }
