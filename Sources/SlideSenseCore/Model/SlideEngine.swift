@@ -10,6 +10,7 @@ public struct EngineConfiguration: Equatable, Sendable {
     public var sensitivity: Double = 1.0
     public var currentBrightness: Double = 0.5
     public var currentVolume: Double = 0.5
+    public var currentKeyboardBrightness: Double = 0.5
     public var mediaStripEnabled: Bool = true
     public var mediaStripReverse: Bool = false
     public var quickMuteEnabled: Bool = true
@@ -19,6 +20,14 @@ public struct EngineConfiguration: Equatable, Sendable {
     public var preciseSliding: Bool = false
 
     public init() {}
+
+    func currentLevel(for target: EdgeAction) -> Double {
+        switch target {
+        case .volume: return currentVolume
+        case .brightness: return currentBrightness
+        case .keyboardBrightness: return currentKeyboardBrightness
+        }
+    }
 }
 
 /// Things the engine can ask the app to do.
@@ -159,7 +168,7 @@ public final class SlideEngine {
             gesture = makeGesture(kind: .media, point: point, now: now, level: 0, fine: fine, config: config)
         case .left, .right:
             let target = edge == .left ? config.leftEdge : config.rightEdge
-            let level = target == .volume ? config.currentVolume : config.currentBrightness
+            let level = config.currentLevel(for: target)
             gesture = makeGesture(
                 kind: .slider(target: target, edge: edge, startLevel: level),
                 point: point,
@@ -179,7 +188,7 @@ public final class SlideEngine {
         // volume/brightness slide, not a failed tap.
         if case .corner = gesture.kind, abs(dy) > 0.012 {
             let target = config.rightEdge
-            let level = target == .volume ? config.currentVolume : config.currentBrightness
+            let level = config.currentLevel(for: target)
             let steps = isFine(config: config) ? 64.0 : 16.0
             gesture.kind = .slider(target: target, edge: .right, startLevel: level)
             gesture.emittedLevel = (level * steps).rounded() / steps

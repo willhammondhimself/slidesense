@@ -99,3 +99,17 @@ final class SettingsTests: XCTestCase {
         wait(for: [expectation], timeout: 1)
     }
 }
+
+final class KeyboardBrightnessSettingsTests: XCTestCase {
+    func testKeyboardBrightnessRoundTripsAndSwaps() throws {
+        var settings = Settings()
+        settings.rightEdge = .keyboardBrightness
+        let decoded = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(settings))
+        XCTAssertEqual(decoded.rightEdge, .keyboardBrightness)
+
+        settings.swapped.toggle()
+        XCTAssertEqual(settings.leftEdge, .keyboardBrightness)
+        XCTAssertEqual(settings.rightEdge, .brightness)
+        XCTAssertTrue(settings.swapped)
+    }
+}

@@ -12,6 +12,22 @@ if CommandLine.arguments.contains("--diagnose") {
     exit(0)
 }
 
+// Read (and optionally set, 0...1) the keyboard backlight.
+if let flag = CommandLine.arguments.firstIndex(of: "--keyboard-brightness") {
+    let keyboard = KeyboardBrightnessController.shared
+    guard keyboard.isAvailable else {
+        print("keyboard backlight unavailable")
+        exit(1)
+    }
+    if let value = CommandLine.arguments.dropFirst(flag + 1).first.flatMap(Double.init) {
+        keyboard.setLevel(value)
+        Thread.sleep(forTimeInterval: 0.5)
+        keyboard.refresh()
+    }
+    print(String(format: "%.4f", keyboard.level))
+    exit(0)
+}
+
 // Development aid: cycle the HUD on screen (`--demo-hud`).
 if CommandLine.arguments.contains("--demo-hud") {
     let demoApp = NSApplication.shared
